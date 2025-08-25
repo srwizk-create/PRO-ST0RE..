@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>لوحة الأدمن - PRO STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#f5f7fb; --text:#1f2937; --card:#ffffff; --brand:#0ea5e9; --brand-2:#0369a1; --border:#e5e7eb; --muted:#6b7280; --success:#10b981; --danger:#ef4444; }
+  body.dark{ --bg:#0b1220; --text:#e5e7eb; --card:#0f172a; --brand:#22d3ee; --brand-2:#0891b2; --border:#1f2a44; --muted:#94a3b8; --success:#34d399; --danger:#f87171; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo', sans-serif;transition:background-color .25s, color .25s}
+  header{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+  .nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;padding:8px 16px;border-radius:999px;cursor:pointer;transition:background-color .25s}
+  .pill:hover{background:#ffffff33}
+  .wrap{max-width:1100px;margin:auto;padding:20px;display:grid;gap:20px}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+  .title{margin:0 0 16px;font-size:1.4rem}
+  label{font-size:.9rem;color:var(--muted);font-weight:bold}
+  input[type="text"], input[type="number"], textarea, select{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);transition:border-color .25s}
+  input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus { border-color: var(--brand); outline: none; }
+  input[type="file"]{padding:10px}
+  textarea{min-height:100px;resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+  .card{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .2s ease-in-out, box-shadow .2s ease-in-out}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,0.12)}
+  .card img{width:100%;height:180px;object-fit:cover;border-bottom:1px solid var(--border)}
+  .b{padding:16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .btn{background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;text-align:center;transition:background-color .25s, transform .1s}
+  .btn:hover{background:var(--brand-2);transform:translateY(-1px)}
+  .btn-outline{background:transparent;color:var(--brand);border:2px solid var(--brand);transition:background-color .25s, color .25s}
+  .btn-outline:hover{background:var(--brand);color:#fff}
+  .muted{color:var(--muted)}
+  .chip{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:0.9rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:900px){ .two{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <strong>لوحة الأدمن - PRO STORE</strong>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="pill" style="color:#fff;text-decoration:none" href="index.html">عرض المتجر</a>
+      <button id="themeBtn" class="pill">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <h3 class="title">المنتجات 🎁</h3>
+    <form id="productForm">
+      <div class="two">
+        <div>
+          <label for="pName">اسم المنتج</label>
+          <input id="pName" type="text" placeholder="مثال: سماعات M10" required>
+        </div>
+        <div>
+          <label for="pPrice">السعر (ج.م)</label>
+          <input id="pPrice" type="number" placeholder="مثال: 399" required>
+        </div>
+        <div style="grid-column:1/-1">
+          <label for="pDesc">الوصف</label>
+          <textarea id="pDesc" placeholder="وصف مختصر"></textarea>
+        </div>
+        <div>
+          <label for="pImage">صورة المنتج</label><br>
+          <input id="pImage" type="file" accept="image/*">
+        </div>
+        <div style="display:grid;align-items:end">
+          <button class="btn" type="submit" id="addProduct">إضافة / تحديث المنتج</button>
+        </div>
+        <input id="editingProductId" type="hidden">
+      </div>
+    </form>
+    <div style="margin-top:20px" class="grid" id="productsGrid"></div>
+  </div>
+
+  <div class="panel">
+    <h3 class="title">كوبونات الخصم 🔖</h3>
+    <form id="couponForm">
+      <div class="two">
+        <div>
+          <label for="cCode">كود الكوبون</label>
+          <input id="cCode" type="text" placeholder="مثال: SAVE10" required>
+        </div>
+        <div>
+          <label for="cType">النوع</label>
+          <select id="cType">
+            <option value="percent">نسبة %</option>
+            <option value="fixed">مبلغ ثابت</option>
+          </select>
+        </div>
+        <div>
+          <label for="cValue">قيمة الخصم</label>
+          <input id="cValue" type="number" placeholder="مثال: 10 أو 50" required>
+        </div>
+        <div style="display:grid;align-items:end">
+          <button class="btn" type="submit" id="addCoupon">إضافة / تحديث كوبون</button>
+        </div>
+        <input id="editingCouponId" type="hidden">
+      </div>
+    </form>
+    <div id="couponsList" style="margin-top:16px;display:grid;gap:12px"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+  import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-storage.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics.js";
+  
+  // Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyALjr9g-whPuldHDhtYTe0gfsOeNFZSGhw",
+    authDomain: "pro-store-fcb23.firebaseapp.com",
+    projectId: "pro-store-fcb23",
+    storageBucket: "pro-store-fcb23.firebasestorage.app",
+    messagingSenderId: "803227736072",
+    appId: "1:803227736072:web:a053e9d2fc5a04ff7e99bd",
+    measurementId: "G-9GMF1NPSCJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const analytics = getAnalytics(app);
+  
+  const LS_THEME = "theme";
+  const get = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+  const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  // Theme
+  const themeBtn = document.getElementById("themeBtn");
+  const applyTheme = () => {
+    const t = localStorage.getItem(LS_THEME) || "light";
+    document.body.classList.toggle("dark", t === "dark");
+    themeBtn.innerHTML = t === "dark" ? '☀️' : '🌙';
+  };
+  const toggleTheme = () => {
+    const cur = localStorage.getItem(LS_THEME) || "light";
+    localStorage.setItem(LS_THEME, cur === "light" ? "dark" : "light");
+    applyTheme();
+  };
+  themeBtn.addEventListener("click", toggleTheme);
+  applyTheme();
+
+  // ------- Products -------
+  const pName = document.getElementById("pName");
+  const pPrice = document.getElementById("pPrice");
+  const pDesc = document.getElementById("pDesc");
+  const pImage = document.getElementById("pImage");
+  const productsGrid = document.getElementById("productsGrid");
+  const editPid = document.getElementById("editingProductId");
+  const productForm = document.getElementById("productForm");
+
+  const previewProductCard = (p) => {
+    return `
+      <div class="card">
+        <img src="${p.image}" alt="${p.name}">
+        <div class="b">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${p.name}</strong>
+            <span class="chip">${p.price} ج.م</span>
+          </div>
+          <div class="muted" style="margin:6px 0">${p.desc ?? ""}</div>
+          <div class="row">
+            <button class="btn" type="button" onclick='editProduct("${p.id}")'>تعديل</button>
+            <button class="btn btn-outline" type="button" onclick='deleteProduct("${p.id}", "${p.image}")'>حذف</button>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  const renderProducts = async () => {
+    productsGrid.innerHTML = `<div class="muted" style="width:100%; text-align:center;">جاري تحميل المنتجات...</div>`;
+    try {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      const products = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      productsGrid.innerHTML = products.length ? products.map(previewProductCard).join("") : `<div class="muted" style="width:100%; text-align:center;">لا توجد منتجات بعد</div>`;
+    } catch (e) {
+      console.error("Error fetching products: ", e);
+      productsGrid.innerHTML = `<div class="muted" style="width:100%; text-align:center;">فشل تحميل المنتجات.</div>`;
+    }
+  };
+
+  const saveProduct = async (e) => {
+    e.preventDefault();
+    const name = pName.value.trim(), price = Number(pPrice.value), desc = pDesc.value.trim();
+    if (!name || isNaN(price) || price <= 0) {
+      alert("الرجاء إدخال اسم المنتج وسعره بشكل صحيح.");
+      return;
+    }
+
+    const isEditing = editPid.value;
+    let imgUrl = null;
+
+    if (pImage.files.length > 0) {
+      const file = pImage.files[0];
+      const storageRef = ref(storage, `products/${Date.now()}-${file.name}`);
+      try {
+        const snapshot = await uploadBytes(storageRef, file);
+        imgUrl = await getDownloadURL(snapshot.ref);
+      } catch (error) {
+        console.error("Error uploading image: ", error);
+        alert("فشل رفع الصورة. يرجى المحاولة مرة أخرى.");
+        return;
+      }
+    } else if (isEditing) {
+      const oldProductDoc = await getDoc(doc(db, "products", isEditing));
+      if (oldProductDoc.exists()) {
+        imgUrl = oldProductDoc.data().image;
+      }
+    } else {
+      alert("الرجاء اختيار صورة للمنتج.");
+      return;
+    }
+
+    const id = isEditing || doc(collection(db, "products")).id;
+    const productRef = doc(db, "products", id);
+    const productData = { name, price, desc, image: imgUrl };
+
+    try {
+      await setDoc(productRef, productData);
+      clearProductForm();
+      renderProducts();
+      alert("تم الحفظ بنجاح ✅");
+    } catch (e) {
+      console.error("Error adding/updating document: ", e);
+      alert("فشل الحفظ. يرجى مراجعة الكونسول.");
+    }
+  };
+
+  const editProduct = async (id) => {
+    const productDoc = await getDoc(doc(db, "products", id));
+    if (!productDoc.exists()) return;
+    const p = productDoc.data();
+    editPid.value = productDoc.id;
+    pName.value = p.name;
+    pPrice.value = p.price;
+    pDesc.value = p.desc || "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const deleteProduct = async (id, imageUrl) => {
+    if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
+    try {
+      const imageRef = ref(storage, imageUrl);
+      await deleteObject(imageRef);
+      await deleteDoc(doc(db, "products", id));
+      renderProducts();
+      alert("تم الحذف بنجاح ✅");
+    } catch (e) {
+      console.error("Error deleting document or image: ", e);
+      alert("فشل الحذف. يرجى مراجعة الكونسول.");
+    }
+  };
+
+  const clearProductForm = () => {
+    editPid.value = "";
+    pName.value = "";
+    pPrice.value = "";
+    pDesc.value = "";
+    pImage.value = "";
+  };
+
+  productForm.addEventListener("submit", saveProduct);
+
+  // ------- Coupons -------
+  const cCode = document.getElementById("cCode");
+  const cType = document.getElementById("cType");
+  const cValue = document.getElementById("cValue");
+  const editCid = document.getElementById("editingCouponId");
+  const couponsList = document.getElementById("couponsList");
+  const couponForm = document.getElementById("couponForm");
+
+  const previewCouponCard = (c) => {
+    return `
+      <div class="panel" style="padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <div><strong>${c.code}</strong> <span class="chip">${c.type === "percent" ? "%" : "ج.م"} ${c.value}</span></div>
+          <div class="muted">${c.active ? "مفعل" : "معطل"}</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-outline" type="button" onclick='editCoupon("${c.id}")'>تعديل</button>
+          <button class="btn btn-outline" type="button" onclick='toggleCoupon("${c.id}")'>${c.active ? "تعطيل" : "تفعيل"}</button>
+          <button class="btn btn-outline" type="button" onclick='deleteCoupon("${c.id}")'>حذف</button>
+        </div>
+      </div>
+    `;
+  };
+
+  const renderCoupons = async () => {
+    couponsList.innerHTML = `<div class="muted" style="width:100%; text-align:center;">جاري تحميل الكوبونات...</div>`;
+    try {
+      const querySnapshot = await getDocs(collection(db, "coupons"));
+      const coupons = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      couponsList.innerHTML = coupons.length ? coupons.map(previewCouponCard).join("") : `<div class="muted" style="width:100%; text-align:center;">لا توجد كوبونات</div>`;
+    } catch (e) {
+      console.error("Error fetching coupons: ", e);
+      couponsList.innerHTML = `<div class="muted" style="width:100%; text-align:center;">فشل تحميل الكوبونات.</div>`;
+    }
+  };
+
+  const saveCoupon = async (e) => {
+    e.preventDefault();
+    const code = cCode.value.trim().toUpperCase();
+    const value = Number(cValue.value);
+    const type = cType.value;
+    if (!code || isNaN(value) || value <= 0) {
+      alert("الرجاء إدخال كود الكوبون وقيمته بشكل صحيح.");
+      return;
+    }
+
+    const id = editCid.value || doc(collection(db, "coupons")).id;
+    const couponRef = doc(db, "coupons", id);
+    const couponData = { id, code, type, value, active: true };
+
+    try {
+      await setDoc(couponRef, couponData, { merge: true });
+      clearCouponForm();
+      renderCoupons();
+      alert("تم حفظ الكوبون بنجاح ✅");
+    } catch (e) {
+      console.error("Error adding/updating coupon: ", e);
+      alert("فشل الحفظ. يرجى مراجعة الكونسول.");
+    }
+  };
+
+  const editCoupon = async (id) => {
+    const couponDoc = await getDoc(doc(db, "coupons", id));
+    if (!couponDoc.exists()) return;
+    const c = couponDoc.data();
+    editCid.value = couponDoc.id;
+    cCode.value = c.code;
+    cType.value = c.type;
+    cValue.value = c.value;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  };
+
+  const toggleCoupon = async (id) => {
+    const couponDoc = await getDoc(doc(db, "coupons", id));
+    if (!couponDoc.exists()) return;
+    const newActiveState = !couponDoc.data().active;
+    try {
+      await setDoc(doc(db, "coupons", id), { active: newActiveState }, { merge: true });
+      renderCoupons();
+    } catch (e) {
+      console.error("Error toggling coupon status: ", e);
+      alert("فشل تغيير حالة الكوبون. يرجى مراجعة الكونسول.");
+    }
+  };
+
+  const deleteCoupon = async (id) => {
+    if (!confirm("هل أنت متأكد من حذف هذا الكوبون؟")) return;
+    try {
+      await deleteDoc(doc(db, "coupons", id));
+      renderCoupons();
+      alert("تم الحذف بنجاح ✅");
+    } catch (e) {
+      console.error("Error deleting coupon: ", e);
+      alert("فشل الحذف. يرجى مراجعة الكونسول.");
+    }
+  };
+
+  const clearCouponForm = () => {
+    editCid.value = "";
+    cCode.value = "";
+    cValue.value = "";
+    cType.value = "percent";
+  };
+
+  couponForm.addEventListener("submit", saveCoupon);
+
+  window.editProduct = editProduct;
+  window.deleteProduct = deleteProduct;
+  window.editCoupon = editCoupon;
+  window.toggleCoupon = toggleCoupon;
+  window.deleteCoupon = deleteCoupon;
+
+  renderProducts();
+  renderCoupons();
+</script>
+</body>
+</html>

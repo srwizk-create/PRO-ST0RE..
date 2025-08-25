@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>PRO STORE</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fbfdff; --text:#2c3e50; --card:#ffffff; --brand:#4a90e2; --brand-2:#3475c4; --muted:#7f8c8d; --border:#e9ecef; --success:#27ae60; --danger:#e74c3c; }
+  body.dark{ --bg:#1c2431; --text:#ecf0f1; --card:#2c3e50; --brand:#3498db; --brand-2:#2980b9; --muted:#bdc3c7; --border:#34495e; --success:#2ecc71; --danger:#e74c3c; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Tajawal', sans-serif;transition:background-color .25s, color .25s}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+  .nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand .logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+  .nav a, .nav button{color:#fff;text-decoration:none}
+  .pill{background:#ffffff22;border:1px solid #ffffff33;padding:8px 16px;border-radius:999px;backdrop-filter:blur(6px);cursor:pointer;transition:background-color .25s}
+  .pill:hover{background:#ffffff33}
+  .wrap{max-width:1100px;margin:auto;padding:20px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:16px 0}
+  .search{flex:1;min-width:220px}
+  input[type="search"], input[type="text"], input[type="number"]{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);transition:border-color .25s}
+  input[type="search"]:focus, input[type="text"]:focus, input[type="number"]:focus { border-color: var(--brand); outline: none; }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.08);display:flex;flex-direction:column;transition:transform .2s ease-in-out, box-shadow .2s ease-in-out}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,0.12)}
+  .card img{width:100%;max-height:200px;object-fit:contain;border-bottom:1px solid var(--border);padding:10px;background:#f8f9fa}
+  body.dark .card img{background:#2c3e50}
+  .card .b{padding:16px;display:flex;flex-direction:column;flex-grow:1}
+  .price{font-weight:900;font-size:1.2rem;margin:8px 0;color:var(--brand)}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{display:inline-block;background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:700;text-align:center;transition:background-color .25s, transform .1s}
+  .btn:hover{background:var(--brand-2);transform:translateY(-1px)}
+  .btn-outline{background:transparent;color:var(--brand);border:2px solid var(--brand);transition:background-color .25s, color .25s}
+  .btn-outline:hover{background:var(--brand);color:#fff}
+  .layout{display:grid;grid-template-columns:1fr;gap:20px}
+  .alert{padding:12px;border-radius:10px;margin-top:10px;font-weight:bold}
+  .alert.success{background:var(--success);color:#fff}
+  .alert.error{background:var(--danger);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">PS</div>
+      <div>
+        <div style="font-weight:900;letter-spacing:1px;font-size:1.2rem">PRO STORE</div>
+        <div style="font-size:.85rem;opacity:.9">أفضل العروض اليومية</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="pill" href="cart.html">🛒 <span id="cartCount">0</span></a>
+      <button class="pill" id="themeBtn" aria-label="تبديل الثيم">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search"><input id="search" type="search" placeholder="ابحث عن منتج…" oninput="renderFilteredProducts()"></div>
+    <div style="display:flex;gap:10px">
+      <input id="minPrice" type="number" placeholder="أقل سعر">
+      <input id="maxPrice" type="number" placeholder="أعلى سعر">
+      <button class="btn btn-outline" id="filterBtn">فلترة</button>
+      <button class="btn btn-outline" id="clearFilterBtn">مسح</button>
+    </div>
+  </div>
+  <div id="products" class="grid"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics.js";
+
+  // Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyALjr9g-whPuldHDhtYTe0gfsOeNFZSGhw",
+    authDomain: "pro-store-fcb23.firebaseapp.com",
+    projectId: "pro-store-fcb23",
+    storageBucket: "pro-store-fcb23.firebasestorage.app",
+    messagingSenderId: "803227736072",
+    appId: "1:803227736072:web:a053e9d2fc5a04ff7e99bd",
+    measurementId: "G-9GMF1NPSCJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const analytics = getAnalytics(app);
+
+  // ---------- Helpers (Storage) ----------
+  const LS_PRODUCTS = "products";
+  const LS_CART = "cart";
+  const LS_THEME = "theme";
+  const PHONE = "201022518190";
+
+  const get = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+  const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  
+  if (!localStorage.getItem(LS_CART)) set(LS_CART, []);
+
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById("themeBtn");
+  const applyTheme = () => {
+    const t = localStorage.getItem(LS_THEME) || "light";
+    document.body.classList.toggle("dark", t === "dark");
+    themeBtn.innerHTML = t === "dark" ? '☀️' : '🌙';
+  };
+  const toggleTheme = () => {
+    const cur = localStorage.getItem(LS_THEME) || "light";
+    localStorage.setItem(LS_THEME, cur === "light" ? "dark" : "light");
+    applyTheme();
+  };
+  themeBtn.addEventListener("click", toggleTheme);
+  applyTheme();
+
+  // ---------- Render Products (from Firestore) ----------
+  const productsBox = document.getElementById("products");
+  const search = document.getElementById("search");
+  const minPrice = document.getElementById("minPrice");
+  const maxPrice = document.getElementById("maxPrice");
+  let allProducts = [];
+
+  const productCard = (p) => {
+    return `
+      <div class="card">
+        <img src="${p.image}" alt="${p.name}">
+        <div class="b">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h3 style="margin:0;font-size:1.1rem">${p.name}</h3>
+          </div>
+          <div class="price">${p.price} ج.م</div>
+          <div class="muted" style="margin-top:6px;flex-grow:1">${p.desc ?? ""}</div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn" onclick='addToCart("${p.id}")'>أضف للسلة</button>
+            <a class="btn btn-outline" href="https://wa.me/${PHONE}?text=${encodeURIComponent("مرحبًا، أريد شراء: "+p.name+" بسعر "+p.price+" ج.م")}" target="_blank">شراء سريع</a>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  const fetchProducts = async () => {
+    productsBox.innerHTML = `<div class="muted" style="width:100%; text-align:center;">جاري تحميل المنتجات...</div>`;
+    try {
+      const querySnapshot = await getDocs(collection(db, "products"));
+      allProducts = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderFilteredProducts();
+    } catch (e) {
+      console.error("Error fetching products: ", e);
+      productsBox.innerHTML = `<div class="muted" style="width:100%; text-align:center;">فشل تحميل المنتجات. يرجى المحاولة مرة أخرى.</div>`;
+    }
+  };
+
+  const renderFilteredProducts = () => {
+    const q = (search.value || "").trim();
+    if (q.toLowerCase() === "yassen2010") {
+      window.location.href = "admin.html";
+      return;
+    }
+    const min = parseFloat(minPrice.value || "");
+    const max = parseFloat(maxPrice.value || "");
+    
+    const filtered = allProducts.filter(p => {
+      const okQ = !q || (p.name + p.desc).toLowerCase().includes(q.toLowerCase());
+      const okMin = isNaN(min) || Number(p.price) >= min;
+      const okMax = isNaN(max) || Number(p.price) <= max;
+      return okQ && okMin && okMax;
+    });
+    productsBox.innerHTML = filtered.map(productCard).join("") || `<div class="muted" style="width:100%; text-align:center;">لا توجد منتجات مطابقة</div>`;
+  };
+
+  document.getElementById("filterBtn").onclick = renderFilteredProducts;
+  document.getElementById("clearFilterBtn").onclick = () => {
+    search.value = "";
+    minPrice.value = "";
+    maxPrice.value = "";
+    renderFilteredProducts();
+  };
+  search.addEventListener("input", renderFilteredProducts);
+
+  // ---------- Cart Logic (Simplified) ----------
+  const updateCartCount = () => {
+    const cart = get(LS_CART, []);
+    const count = cart.reduce((total, item) => total + item.qty, 0);
+    document.getElementById("cartCount").textContent = count;
+  };
+
+  const addToCart = (productId) => {
+    const prod = allProducts.find(p => p.id === productId);
+    if (!prod) return;
+    const cart = get(LS_CART, []);
+    const idx = cart.findIndex(i => i.id === productId);
+    if (idx > -1) {
+      cart[idx].qty += 1;
+    } else {
+      cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), image: prod.image, qty: 1 });
+    }
+    set(LS_CART, cart);
+    updateCartCount();
+    alert("تم إضافة المنتج إلى السلة!");
+  };
+
+  window.addToCart = addToCart;
+  window.renderProducts = renderFilteredProducts;
+
+  fetchProducts();
+  updateCartCount();
+</script>
+</body>
+</html>
+
